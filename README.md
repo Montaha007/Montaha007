@@ -17,6 +17,8 @@
   <a href="https://github.com/Montaha007/bien-serre"><img src="img/project-payments.svg" width="49%" alt="Payment Recommender: ranks payment methods by their chance of success, mixing ML models with business rules. Python, XGBoost, LightGBM."></a>
 </p>
 
+<a href="https://www.linkedin.com/in/montaha-mattoussi-280a5229a/"><img src="img/time.svg" width="100%" alt="A retro clock mascot waves from an orange poster: Time is ticking. Hire this variant. Open to a PFE internship in AI, machine learning or full-stack. Contact me."></a>
+
 <img src="img/stack.svg" width="100%" alt="Skills. Languages: Python, Java, TypeScript, JavaScript. AI and ML: CrewAI, RAG, YOLO, PyTorch, scikit-learn, XGBoost, CTGAN. Web: Django, FastAPI, Spring Boot, React, Angular. Data: PostgreSQL, MySQL, Qdrant, Neo4j, Redis. DevOps: Docker, Kubernetes, Jenkins, Ansible.">
 
 <img src="img/timeline.svg" width="100%" alt="My GitHub contributions over the last year, drawn as the Sacred Timeline">

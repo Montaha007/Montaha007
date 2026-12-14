@@ -129,31 +129,105 @@ def terminal():
 
 
 # ---------- projects ----------
-ICON = {
-    "moon": "M28 6A20 20 0 1 0 42 34A17 17 0 0 1 28 6Z",
-    "leaf": "M8 40C4 18 18 6 44 6C44 32 30 46 12 38M6 46C12 32 20 24 32 18",
-    "flame": "M25 4C28 16 40 20 40 33A15 14 0 0 1 10 33C10 25 16 22 17 14C21 17 23 20 23 24C26 18 26 11 25 4Z",
-    "paw": "M24 24C32 24 40 34 36 41C33 46 28 42 24 42S15 46 12 41C8 34 16 24 24 24ZM9 25A4 5 0 1 1 9 15A4 5 0 1 1 9 25ZM18 16A4 5 0 1 1 18 6A4 5 0 1 1 18 16ZM30 16A4 5 0 1 1 30 6A4 5 0 1 1 30 16ZM39 25A4 5 0 1 1 39 15A4 5 0 1 1 39 25Z",
-    "card": "M4 12H46V40H4ZM4 20H46M10 32H22",
+# Elder Futhark runes, drawn as strokes around (0, 0)
+RUNE = {
+    "dagaz": "M-11-13V13L11-13V13L-11-13",             # day and night
+    "jera": "M2-15L-9-5L2 5M-2 15L9 5L-2-5",            # harvest
+    "kenaz": "M7-14L-7 0L7 14",                         # torch, fire
+    "berkano": "M-7-15V15M-7-15L7-7.5L-7 0L7 7.5L-7 15",  # care, new life
+    "fehu": "M-7-15V15M-7-3L8-14M-7 6L8-5",             # wealth
 }
+
+
+def seal(cx, cy, rune):
+    ticks = "".join(f'<path d="M0-26V{-21 if i % 3 else -18}" transform="rotate({i * 30})" stroke="{GOLD}" stroke-width="{1.5 if i % 3 else 2.5}"/>' for i in range(12))
+    return (f'<g transform="translate({cx} {cy})"><circle r="30" fill="#06100b" stroke="url(#gold)" stroke-width="2.5"/>'
+            f'<g class="dial">{ticks}</g><circle r="17.5" fill="{GREEN}" fill-opacity=".14"/>'
+            f'<g transform="scale(.8)" fill="none" stroke-linejoin="miter" stroke-linecap="square"><path class="ic" d="{RUNE[rune]}" stroke="{GLOW}" stroke-width="6" opacity=".45" filter="url(#glow)"/>'
+            f'<path d="{RUNE[rune]}" stroke="{PALE}" stroke-width="3.2"/></g></g>')
 
 
 def project(p):
     wide = p.get("wide")
     w, h, chars = (W, 218, 88) if wide else (440, 242, 40)
-    body = frame(h, w) + (f'<g transform="translate({w - 78} 28)"><path class="ic" d="{ICON[p["icon"]]}" fill="none" stroke="{GLOW}" '
-                          'stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" filter="url(#glow)"/></g>')
+    body = frame(h, w) + seal(w - 62, 60, p["rune"])
     body += text(30, 46, p["label"], "b", 13, TVA, letter_spacing=1) + text(30, 80, p["title"], "h", 26 if wide else 22, "url(#title)")
     body += (f'<path d="M30 98H{w - 30}" stroke="{GREEN}" stroke-opacity=".45" stroke-width="1.5"/>'
-             f'<path class="br" pathLength="1" d="M30 98H{w * .45:.0f}C{w * .55:.0f} 98 {w * .55:.0f} 90 {w * .65:.0f} 90H{w - 95}" fill="none" stroke="{GLOW}" stroke-width="2"/>')
+             f'<path class="br" pathLength="1" d="M30 98H{w * .45:.0f}C{w * .55:.0f} 98 {w * .55:.0f} 90 {w * .65:.0f} 90H{w - 104}" fill="none" stroke="{GLOW}" stroke-width="2"/>')
     y = 126
     for ln in textwrap.wrap(p["text"], chars):
         body += text(30, y, ln, "m", 15, TEXT)
         y += 22
     body += chips(p["stack"], 30, y - 4, w - 60)[0]
     css = (".br{stroke-dasharray:1;animation:d 6s ease-in-out infinite}@keyframes d{0%{stroke-dashoffset:1}45%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}"
-           ".ic{animation:i 3.5s ease-in-out infinite}@keyframes i{50%{opacity:.5}}")
+           ".ic{animation:i 3.5s ease-in-out infinite}@keyframes i{50%{opacity:.15}}.dial{animation:dl 40s linear infinite}@keyframes dl{to{transform:rotate(360deg)}}")
     save(f"project-{p['id']}.svg", h, body, css, w=w, label=f"{p['title']}. {p['text']} Built with {', '.join(p['stack'])}.")
+
+
+# ---------- clock mascot poster ----------
+INK, CREAM, RUST = "#2b1820", "#f1e3b9", "#c9591b"
+
+
+def gear(cx, cy, r, teeth, color, hole, rev=False):
+    t = "".join(f'<rect x="{-r * .13:.1f}" y="{-r * 1.2:.1f}" width="{r * .26:.1f}" height="{r * .4:.1f}" rx="1.5" transform="rotate({360 / teeth * i:.1f})"/>' for i in range(teeth))
+    return (f'<g transform="translate({cx} {cy})"><g class="{"rev" if rev else "spin"}" fill="{color}"><circle r="{r}"/>{t}'
+            f'<circle r="{r * .45:.1f}" fill="{hole}"/><path d="M{-r * .6:.1f} 0H{r * .6:.1f}M0 {-r * .6:.1f}V{r * .6:.1f}" stroke="{color}" stroke-width="{r * .14:.1f}"/></g></g>')
+
+
+def limb(d, width=9):
+    return f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/>'
+
+
+def glove(d):
+    """Rounded cartoon shape: the same strokes twice, ink first and cream on top."""
+    k = 'fill="none" stroke-linecap="round" stroke-linejoin="round"'
+    return f'<path d="{d}" {k} stroke="{INK}" stroke-width="14"/><path d="{d}" {k} stroke="{CREAM}" stroke-width="9.5"/>'
+
+
+def mascot(cx, cy, s):
+    g = gear(-84, -44, 24, 12, INK, RUST, True) + gear(82, -42, 38, 11, INK, RUST) + gear(-82, 48, 27, 16, CREAM, RUST) + gear(96, 34, 19, 14, CREAM, RUST, True)
+    g += f'<ellipse cx="4" cy="153" rx="98" ry="15" fill="{INK}"/>'
+    g += limb("M-22 78C-26 104-18 120-22 138") + limb("M26 78C32 104 22 120 28 138")
+    g += glove("M-22 142C-30 142-38 146-44 150H-22Z") + glove("M28 142C36 142 44 146 50 150H28Z")
+    g += limb("M80 18C112 22 124 36 102 50C94 56 88 58 82 60", 10) + glove("M84 58L76 66M82 60L70 60M86 62L82 72")
+    g += '<g class="wave">' + limb("M-76 10C-104 4-112-22-116-46", 10) + glove("M-117-56L-117-60M-117-58L-130-70M-117-58L-120-78M-117-58L-106-74M-117-56L-102-60") + "</g>"
+    g += f'<circle cx="7" cy="3" r="85" fill="{INK}"/><circle r="80" fill="{CREAM}" stroke="{INK}" stroke-width="5"/>'
+    for i in range(12):
+        g += (f'<path d="M0-72L4-64L0-56L-4-64Z" transform="rotate({i * 30})" fill="{INK}"/>' if i % 3 == 0
+              else f'<circle cy="-66" r="3" transform="rotate({i * 30})" fill="{INK}"/>')
+    for x in (-24, 24):
+        g += (f'<g transform="translate({x} -14)"><g class="blink"><ellipse rx="17" ry="26" fill="#fffaf0" stroke="{INK}" stroke-width="3"/>'
+              f'<path d="M-2 4L12-10A11 19 0 1 0 12 14Z" fill="{INK}"/></g>'
+              f'<path d="M-13-20L-20-28M-7-26L-11-35M1-28L0-37" stroke="{INK}" stroke-width="2.6" stroke-linecap="round"/></g>')
+    g += f'<path d="M-24 34Q2 56 28 32M24 29L32 33" fill="none" stroke="{INK}" stroke-width="3.4" stroke-linecap="round"/>'
+    g += f'<circle cx="-44" cy="24" r="7" fill="{TVA}" opacity=".55"/><circle cx="46" cy="22" r="7" fill="{TVA}" opacity=".55"/>'
+    g += (f'<g transform="translate(0 16)" stroke="{INK}" stroke-linecap="round"><path class="hour" d="M0 0L-19 9" stroke-width="4"/>'
+          f'<path class="min" d="M0 0V-34" stroke-width="3"/><circle r="5" fill="{INK}"/></g>')
+    return f'<g transform="translate({cx} {cy}) scale({s})"><g class="bob">{g}</g></g>'
+
+
+def poster():
+    rnd, h = random.Random(3), 336
+    body = f'<rect width="{W}" height="{h}" rx="16" fill="{RUST}"/>'
+    for _ in range(170):
+        body += f'<circle cx="{rnd.uniform(8, 892):.0f}" cy="{rnd.uniform(8, h - 8):.0f}" r="{rnd.uniform(.4, 1.3):.1f}" fill="{rnd.choice([INK, CREAM])}" opacity=".35"/>'
+    body += (f'<rect x="14" y="14" width="{W - 28}" height="{h - 28}" rx="4" fill="none" stroke="{INK}" stroke-width="4"/>'
+             f'<rect x="22" y="22" width="{W - 44}" height="{h - 44}" rx="2" fill="none" stroke="{INK}" stroke-width="1.5"/>')
+    p = C.POSTER
+    body += text(52, 72, p["kicker"], "b", 15, CREAM, letter_spacing=2)
+    body += text(50, 134, p["line1"], "dc", 50, INK) + text(52, 186, p["line2"], "ps", 45, INK)
+    for i, ln in enumerate(p["body"]):
+        body += text(52, 222 + i * 22, ln, "m", 16, CREAM)
+    bw = len(p["cta"]) * 10.4 + 40
+    body += f'<rect x="52" y="258" width="{bw:.0f}" height="40" rx="6" fill="{INK}"/>' + text(52 + bw / 2, 284, p["cta"], "b", 17, CREAM, text_anchor="middle")
+    body += mascot(726, 150, .96)
+    css = (".dc{font-family:deco,Georgia,serif}.ps{font-family:poster,Arial,sans-serif}"
+           ".spin{animation:sp 14s linear infinite}.rev{animation:sp 9s linear infinite reverse}@keyframes sp{to{transform:rotate(360deg)}}"
+           ".min{animation:sp 60s steps(60) infinite}.hour{animation:sp 720s linear infinite}"
+           ".blink{animation:bl 4.5s linear infinite}@keyframes bl{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.06)}}"
+           ".wave{transform-origin:-76px 10px;animation:wv 1.5s ease-in-out infinite}@keyframes wv{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(9deg)}}"
+           ".bob{animation:bo 3s ease-in-out infinite}@keyframes bo{50%{transform:translateY(-4px)}}")
+    save("time.svg", h, body, css, ("deco", "poster"), label=f"{p['line1']} {p['line2']} {' '.join(p['body'])}")
 
 
 def stack():
@@ -217,6 +291,7 @@ if __name__ == "__main__":
     if "--timeline" not in sys.argv:
         hero()
         terminal()
+        poster()
         stack()
         for p in C.PROJECTS:
             project(p)

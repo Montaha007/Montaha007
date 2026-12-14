@@ -5,6 +5,7 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
 ASCII = "".join(map(chr, range(32, 127))) + "·"
 NAME = "MONTAHA"
 FONTS = {"head": ("Cinzel:wght@700", ASCII), "mono": ("Space Mono", ASCII), "monob": ("Space Mono:wght@700", ASCII),
+         "deco": ("Cinzel Decorative:wght@900", ASCII), "poster": ("Righteous", ASCII),
          "g0": ("Cinzel Decorative:wght@700", NAME), "g1": ("Monoton", NAME), "g2": ("UnifrakturCook:wght@700", NAME),
          "g3": ("Righteous", NAME), "g4": ("Metal Mania", NAME), "g5": ("Limelight", NAME)}
 def get(u): return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30).read()

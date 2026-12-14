@@ -18,22 +18,25 @@ FILE = [
 ]
 
 PROJECTS = [
-    dict(id="pcd", wide=True, icon="moon", label="BRANCH 01 · AI AGENTS + RAG", title="Sleep & Wellness AI",
+    dict(id="pcd", wide=True, rune="dagaz", label="BRANCH 01 · AI AGENTS + RAG", title="Sleep & Wellness AI",
          text="Tracks sleep, habits and mood, flags insomnia risk, and suggests a daily plan. CrewAI agents combine ML models with Qdrant vector search and a Neo4j knowledge graph.",
          stack=["Django REST", "React", "CrewAI", "Qdrant", "Neo4j", "scikit-learn"]),
-    dict(id="terranova", icon="leaf", label="BRANCH 02 · AGRITECH", title="TerraNova",
+    dict(id="terranova", rune="jera", label="BRANCH 02 · AGRITECH", title="TerraNova",
          text="A smart-farming platform: draw your fields on an interactive map and detect plant diseases from photos.",
          stack=["YOLO", "FastAPI", "Django", "React"]),
-    dict(id="smartfarm", icon="flame", label="BRANCH 03 · COMPUTER VISION", title="Smart Farm Watcher",
+    dict(id="smartfarm", rune="kenaz", label="BRANCH 03 · COMPUTER VISION", title="Smart Farm Watcher",
          text="Watches farm cameras for fire and sends live alerts to a map dashboard.",
          stack=["YOLO", "Django", "Redis", "WebSockets"]),
-    dict(id="adoptipattes", icon="paw", label="BRANCH 04 · FULL-STACK", title="AdoptiPattes",
+    dict(id="adoptipattes", rune="berkano", label="BRANCH 04 · FULL-STACK", title="AdoptiPattes",
          text="A community platform for pet adoption, stray-animal reports and advice.",
          stack=["Spring Boot", "Angular", "MySQL", "Docker"]),
-    dict(id="payments", icon="card", label="BRANCH 05 · HACKATHON ML", title="Payment Recommender",
+    dict(id="payments", rune="fehu", label="BRANCH 05 · HACKATHON ML", title="Payment Recommender",
          text="Ranks payment methods by their chance of success, mixing ML models with business rules.",
          stack=["Python", "XGBoost", "LightGBM"]),
 ]
+
+POSTER = dict(kicker="A REMINDER FROM THE CLOCK", line1="Time is ticking.", line2="Hire this variant.",
+              body=["Open to a PFE internship in AI,", "machine learning or full-stack."], cta="Contact me")
 
 STACK_TITLE = "Sorcery & Skills"
 STACK = [
